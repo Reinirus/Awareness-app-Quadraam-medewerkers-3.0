@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quadraam Awareness app</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    :root {
+      --brand: #f58220;
+      --brand-dark: #cf6a10;
+      --brand-soft: #fff3e8;
+      --bg: #f6f7f9;
+      --card: rgba(255,255,255,0.88);
+      --card-strong: #ffffff;
+      --text: #1f2937;
+      --muted: #667085;
+      --line: #e6e8ec;
+      --ok: #166534;
+      --warn: #9a6700;
+      --bad: #b42318;
+      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(245,130,32,0.16), transparent 28%),
+        radial-gradient(circle at bottom left, rgba(245,130,32,0.10), transparent 24%),
+        linear-gradient(180deg, #fff9f3 0%, #f6f7f9 240px);
+      line-height: 1.55;
+    }
+
+    .shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: rgba(255,255,255,0.78);
+      border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .header-wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      width: 240px;
+      max-width: 100%;
+      background: white;
+      border-radius: 18px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.08);
+    }
+
+    h1, h2, h3, h4 {
+      margin-top: 0;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 1060px) {
+      .hero, .layout {
+        grid-template-columns: 1fr;
+      }
+      .sticky {
+        position: static;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,0.65);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .card + .card {
+      margin-top: 18px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--brand-soft);
+      color: var(--brand-dark);
+      font-size: 13px;
+      font-weight: bold;
+      letter-spacing: .2px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 34px;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 16px;
+      margin-top: 0;
+    }
+
+    .hero-points {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 880px) {
+      .hero-points {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini {
+      background: linear-gradient(180deg, #fff, #fff8f2);
+      border: 1px solid #f2dfd0;
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .mini strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 760px) {
+      .fields {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin: 10px 0 6px;
+    }
+
+    input[type="text"], input[type="email"], input[type="password"], select, textarea {
+      width: 100%;
+      border: 1px solid #cfd5dd;
+      border-radius: 14px;
+      padding: 13px 14px;
+      background: #fff;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: #fff7ed;
+      color: var(--brand-dark);
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .steps {
+      margin: 0;
+      padding-left: 20px;
+    }
+
+    .steps li {
+      margin-bottom: 8px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .score-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 520px) {
+      .score-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .score {
+      background: linear-gradient(180deg, #fff, #fcfcfc);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px;
+    }
+
+    .score-value {
+      margin-top: 6px;
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--brand-dark);
+    }
+
+    .module-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .module-nav button {
+      margin: 0;
+    }
+
+    .module-card {
+      display: none;
+    }
+
+    .module-card.active {
+      display: block;
+      animation: fadeIn .25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .lesson-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 920px) {
+      .lesson-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lesson-box, .illustration-box, .question-card, .admin-panel {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--card-strong);
+    }
+
+    .illustration-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 700px) {
+      .illustration-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .scene {
+      position: relative;
+      min-height: 150px;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff, #fff8f1);
+    }
+
+    .scene.good {
+      background: linear-gradient(180deg, #f3fcf6, #fff);
+      border-color: #b7e0c2;
+    }
+
+    .scene.bad {
+      background: linear-gradient(180deg, #fff6f6, #fff);
+      border-color: #efb9b9;
+    }
+
+    .scene svg {
+      width: 100%;
+      height: 130px;
+      display: block;
+    }
+
+    .scene strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .question-card {
+      margin-top: 12px;
+      background: linear-gradient(180deg, #fff, #fffdfa);
+    }
+
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .q-badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #f5f5f5;
+      color: #555;
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    label.option {
+      display: block;
+      margin: 8px 0;
+      padding: 12px 13px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: .18s ease;
+      background: #fff;
+    }
+
+    label.option:hover {
+      border-color: var(--brand);
+      background: #fff8f2;
+      transform: translateY(-1px);
+    }
+
+    label.option input {
+      margin-right: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      background: var(--brand);
+      box-shadow: 0 8px 18px rgba(245,130,32,0.18);
+    }
+
+    button:hover {
+      background: var(--brand-dark);
+    }
+
+    button.secondary {
+      background: #374151;
+      box-shadow: none;
+    }
+
+    button.secondary:hover {
+      background: #111827;
+    }
+
+    button.ghost {
+      background: white;
+      color: var(--brand-dark);
+      border: 1px solid #efcfb7;
+      box-shadow: none;
+    }
+
+    button.ghost:hover {
+      background: #fff8f2;
+    }
+
+    button.danger {
+      background: #b42318;
+      box-shadow: none;
+    }
+
+    button.danger:hover {
+      background: #8f1b13;
+    }
+
+    button.violet {
+      background: #6f2dbd;
+      box-shadow: none;
+    }
+
+    button.violet:hover {
+      background: #5a20a2;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .result {
+      padding: 14px;
+      border-radius: 14px;
+      margin-top: 14px;
+      font-weight: bold;
+    }
+
+    .ok { background: #eaf7ee; color: var(--ok); border: 1px solid #b7e0c2; }
+    .warn { background: #fff5e8; color: var(--warn); border: 1px solid #f1d3a5; }
+    .bad { background: #fef0f0; color: var(--bad); border: 1px solid #efb9b9; }
+
+    .sticky {
+      position: sticky;
+      top: 84px;
+    }
+
+    .certificate {
+      border: 3px solid var(--brand);
+      border-radius: 22px;
+      padding: 24px;
+      background: linear-gradient(180deg, #fff, #fff8f1);
+    }
+
+    .certificate img {
+      width: 190px;
+      display: block;
+      margin: 0 auto 12px auto;
+      background: white;
+      border-radius: 12px;
+      padding: 8px;
+      border: 1px solid #f2d3bf;
+    }
+
+    .certificate h3 {
+      font-size: 30px;
+      color: var(--brand-dark);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .certificate .name {
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      margin: 16px 0 10px;
+    }
+
+    .certificate .line {
+      height: 2px;
+      background: var(--brand);
+      width: 82%;
+      margin: 16px auto;
+    }
+
+    .hidden { display: none !important; }
+
+    .admin-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #fff6ef;
+      color: var(--brand-dark);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #f4f4f5;
+      color: #52525b;
+    }
+
+    .badge.pass { background: #eaf7ee; color: var(--ok); }
+    .badge.fail { background: #fef0f0; color: var(--bad); }
+    .badge.progress { background: #fff5e8; color: var(--warn); }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 820px) {
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .appscript-note {
+      border-left: 4px solid var(--brand);
+      padding-left: 12px;
+      margin-top: 12px;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-wrap">
+      <div class="brand">
+        <img class="logo" src="data:image/png;base64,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" alt="Quadraam logo" />
+        <div>
+          <strong style="display:block; font-size:20px;">Quadraam Awareness app</strong>
+          <span style="color:#5a5a5a;">Trainingsapp voor medewerkers en beheerders</span>
+        </div>
+      </div>
+      <div class="status-line" id="routeStatus">Start met module 1</div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <section class="hero">
+      <div class="card">
+        
+        <div class="hero-title">Welkom bij de Quadraam Awareness app</div>
+        <p class="sub">Doorloop de modules stap voor stap. Je leest eerst een korte les en maakt daarna de vragen. Zo werk je op een duidelijke en praktische manier aan privacybewust handelen binnen school.</p>
+        <div class="hero-points">
+          <div class="mini"><strong>Duidelijk</strong> Korte lessen, scenario’s en afwisselende antwoordvolgordes.</div>
+          <div class="mini"><strong>Praktisch</strong> Heldere modules, directe feedback en een vaste leerroute per onderdeel.</div>
+          <div class="mini"><strong>Overzichtelijk</strong> Je ziet per module je voortgang en aan het einde je uitslag en certificaat.</div>
+        </div>
+        
+      </div>
+
+      <div class="card">
+        <div class="tag">Startgegevens</div>
+        <div class="fields">
+          <div>
+            <label for="fullName">Volledige naam</label>
+            <input id="fullName" type="text" placeholder="Bijvoorbeeld: René de Wolf" />
+          </div>
+          <div>
+            <label for="workEmail">Werk e-mailadres</label>
+            <input id="workEmail" type="email" placeholder="naam@school.nl" />
+          </div>
+          <div>
+            <label for="schoolName">School / locatie</label>
+            <input id="schoolName" type="text" placeholder="Bijvoorbeeld: Symbion" />
+          </div>
+          <div>
+            <label for="roleName">Functie</label>
+            <select id="roleName">
+              <option value="">Kies je functie</option>
+              <option>OP</option>
+              <option>OOP</option>
+              <option>MT</option>
+              <option>Praktijkdocent</option>
+              <option>Vakleerkracht</option>
+              <option>Directeur</option>
+              <option>Teamleider</option>
+              <option>Onderwijsassistent</option>
+              <option>Mentor</option>
+              <option>Stagiair</option>
+              <option>Invalkracht</option>
+              <option>Administratief medewerker</option>
+              <option>Conciërge</option>
+              <option>Intern begeleider / zorgcoördinator</option>
+              <option>Anders</option>
+            </select>
+          </div>
+        </div>
+        <div class="button-row">
+          <button onclick="saveParticipantDraft()">Gegevens opslaan</button>
+          <button class="ghost" onclick="loadParticipantDraft()">Gegevens terugzetten</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div>
+        <div class="card">
+          <div class="tag">Modules</div>
+          <p class="sub" style="font-size:15px;">Per module krijg je eerst een compacte les en daarna 10 vragen. De antwoordvolgorde wisselt, zodat je goed moet blijven lezen.</p>
+          <div class="module-nav" id="moduleNav"></div>
+        </div>
+
+        <div id="moduleContainer"></div>
+
+        <div class="card hidden" id="finalCard">
+          <div class="tag">Einduitslag</div>
+          <div class="button-row">
+            <button onclick="calculateFinalResult()">Bereken einduitslag</button>
+            <button class="ghost" onclick="scrollTopApp()">Terug naar boven</button>
+          </div>
+          <div id="finalResult"></div>
+
+          <div id="retryBlock" class="hidden">
+            <div class="result bad">Helaas, je bent niet geslaagd. Doe het nog een keer!</div>
+            <div class="button-row">
+              <button onclick="startRetry()">Herkansing starten</button>
+              <button class="secondary" onclick="stopParticipation()">Ik doe niet meer mee</button>
+            </div>
+            <div id="stopResult"></div>
+          </div>
+
+          <div id="certificateBlock" class="hidden" style="margin-top:18px;">
+            <div class="certificate">
+              <img src="data:image/png;base64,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" alt="Quadraam logo" />
+              <h3>Certificaat Awareness</h3>
+              <p style="text-align:center; margin:0;">Quadraam</p>
+              <div class="line"></div>
+              <p style="text-align:center;">Dit certificaat is toegekend aan</p>
+              <div class="name" id="certName">Naam deelnemer</div>
+              <p style="text-align:center;">van <strong id="certSchool">School</strong></p>
+              <p style="text-align:center;">functie: <strong id="certRole">Functie</strong></p>
+              <p style="text-align:center;">voor het succesvol afronden van de Awareness app.</p>
+              <p style="text-align:center; font-size:18px; margin-top:16px;">Totaalscore: <strong id="certTotalScore">0%</strong></p>
+              <p style="text-align:center; margin-top:22px;">Datum: <span id="certDate"></span></p>
+            </div>
+            <div class="button-row">
+              <button onclick="downloadCertificatePdf()">Download certificaat als PDF</button>
+              <button class="ghost" onclick="downloadOwnJson()">Download eigen JSON</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside>
+        <div class="card sticky">
+          <div class="tag">Voortgang</div>
+          <ol class="steps">
+            <li>Vul je gegevens in.</li>
+            <li>Lees de les van een module.</li>
+            <li>Maak 10 vragen.</li>
+            <li>Bekijk direct je score.</li>
+            <li>Rond alle modules af.</li>
+            <li>Bereken je totaalscore.</li>
+          </ol>
+
+          <div class="score-grid">
+            <div class="score"><strong>Module 1</strong><div class="score-value" id="score1">-</div></div>
+            <div class="score"><strong>Module 2</strong><div class="score-value" id="score2">-</div></div>
+            <div class="score"><strong>Module 3</strong><div class="score-value" id="score3">-</div></div>
+            <div class="score"><strong>Module 4</strong><div class="score-value" id="score4">-</div></div>
+            <div class="score"><strong>Module 5</strong><div class="score-value" id="score5">-</div></div>
+            <div class="score"><strong>Module 6</strong><div class="score-value" id="score6">-</div></div>
+            <div class="score"><strong>Totaal</strong><div class="score-value" id="totalScoreBox">-</div></div>
+            <div class="score"><strong>Status</strong><div class="score-value" id="statusBox">Bezig</div></div>
+            <div class="score"><strong>Herkansingen</strong><div class="score-value" id="retryCountBox">0</div></div>
+            <div class="score"><strong>Backend</strong><div class="score-value" id="backendState">Nog niet geladen</div></div>
+            <div class="score"><strong>Admin</strong><div class="score-value" id="adminState">Uitgelogd</div></div>
+            <div class="score"><strong>Opslag</strong><div class="score-value">Google Sheets</div></div>
+          </div>
+
+          <div class="card" style="margin-top:18px; background:linear-gradient(180deg,#fff,#fff8f2);">
+            <div class="tag">Beheerder</div>
+            <div id="adminLoginView">
+              <label for="adminPassword">Wachtwoord beheer</label>
+              <input id="adminPassword" type="password" placeholder="Voer het beheerderswachtwoord in" />
+              <div class="button-row">
+                <button class="violet" onclick="adminLogin()">Open beheerdersomgeving</button>
+              </div>
+              <div id="adminLoginResult"></div>
+            </div>
+
+            <div id="adminPanel" class="hidden">
+              <div class="admin-tabs">
+                <button class="violet" onclick="showAdminTab('adminOverviewTab')">Overzicht</button>
+                <button class="violet" onclick="showAdminTab('adminRecordsTab')">Resultaten</button>
+                <button class="violet" onclick="showAdminTab('adminPasswordTab')">Wachtwoord</button>
+                <button class="secondary" onclick="adminLogout()">Afmelden</button>
+              </div>
+
+              <div id="adminOverviewTab" class="admin-panel">
+                <strong>Dashboard</strong>
+                <div id="adminStats"></div>
+              </div>
+
+              <div id="adminRecordsTab" class="admin-panel hidden">
+                <strong>Resultaten beheren</strong>
+                <div class="toolbar">
+                  <input id="searchInput" type="text" placeholder="Zoek op naam, school, functie of mail" oninput="renderAdminTable()" />
+                  <select id="filterStatus" onchange="renderAdminTable()">
+                    <option value="">Alle statussen</option>
+                    <option value="Geslaagd">Geslaagd</option>
+                    <option value="Gezakt">Gezakt</option>
+                    <option value="Bezig">Bezig</option>
+                    <option value="Niet meer mee">Niet meer mee</option>
+                    <option value="Vrijgesteld">Vrijgesteld</option>
+                  </select>
+                  <select id="filterRole" onchange="renderAdminTable()">
+                    <option value="">Alle functies</option>
+                    <option>OP</option>
+                    <option>OOP</option>
+                    <option>MT</option>
+                    <option>Praktijkdocent</option>
+                    <option>Vakleerkracht</option>
+                    <option>Directeur</option>
+                    <option>Teamleider</option>
+                    <option>Onderwijsassistent</option>
+                    <option>Mentor</option>
+                    <option>Stagiair</option>
+                    <option>Invalkracht</option>
+                    <option>Administratief medewerker</option>
+                    <option>Conciërge</option>
+                    <option>Intern begeleider / zorgcoördinator</option>
+                    <option>Anders</option>
+                  </select>
+                </div>
+                <div class="button-row">
+                  <button onclick="downloadCsv()">Download CSV</button>
+                  <button class="ghost" onclick="refreshAdminData()">Ververs</button>
+                </div>
+                <div id="adminRecordsWrap"></div>
+              </div>
+
+              <div id="adminPasswordTab" class="admin-panel hidden">
+                <strong>Wachtwoord wijzigen</strong>
+                <label for="oldAdminPass">Huidig wachtwoord</label>
+                <input id="oldAdminPass" type="password" />
+                <label for="newAdminPass">Nieuw wachtwoord</label>
+                <input id="newAdminPass" type="password" />
+                <label for="newAdminPass2">Herhaal nieuw wachtwoord</label>
+                <input id="newAdminPass2" type="password" />
+                <div class="button-row">
+                  <button onclick="changeAdminPassword()">Wachtwoord opslaan</button>
+                </div>
+                <div id="adminPasswordResult"></div>
+                <p class="footer-note">Bij een succesvolle wachtwoordwijziging verstuurt de backend een meldmail naar de ingestelde beheer-e-mailadressen.</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="footer-note">Werk rustig module voor module. Je ziet onderweg je voortgang en aan het einde je uitslag.</p>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <script>
+    const PASS_THRESHOLD = 80;
+    let retryCounter = 0;
+    let moduleScores = Array(6).fill(null);
+    let adminPasswordCache = '';
+    let adminRecords = [];
+    let backendReady = false;
+
+    const modules = [
+      {
+        title: "Module 1 - Strategische awareness in het onderwijs",
+        intro: [
+          "Awareness is geen losse regel, maar een professionele werkhouding. In een onderwijsorganisatie betekent dat dat je continu nadenkt over de vraag wie welke informatie echt nodig heeft, in welke context, en met welk risico.",
+          "Veel incidenten ontstaan niet door kwade wil, maar door routine, tijdsdruk en aannames. Daardoor is juist dagelijks gedrag de belangrijkste verdedigingslinie.",
+          "Van een medewerker mag worden verwacht dat hij risico’s herkent, zorgvuldig deelt en onveilig gedrag niet normaliseert."
+        ],
+        visualBad: "Open leerlingdossier op tafel, laptop niet vergrendeld en gesprek over een leerling in een open teamruimte.",
+        visualGood: "Scherm vergrendeld, dossier opgeborgen en een gesprek verplaatst naar een besloten ruimte.",
+        questions: [
+          {q:"Welke omschrijving past het best bij awareness binnen een onderwijsorganisatie?", o:["Een set verplichte technische instellingen", "Een professionele werkhouding waarin risico’s bij informatiegebruik bewust worden meegewogen", "Een juridisch document dat vooral voor bestuurders relevant is", "Een onderwerp dat alleen speelt na een incident"], a:1},
+          {q:"Waarom vormen routinefouten een groot privacyrisico?", o:["Omdat routinegedrag vaak niet meer bewust wordt getoetst", "Omdat routinefouten altijd opzettelijk zijn", "Omdat de AVG alleen routinefouten verbiedt", "Omdat techniek dan automatisch uitvalt"], a:0},
+          {q:"Wat is in deze context het meest professionele uitgangspunt?", o:["Zoveel mogelijk delen zodat niemand informatie mist", "Alleen delen wanneer doel, noodzaak en ontvanger duidelijk zijn", "Informatie delen zodra een collega er informeel om vraagt", "Gegevens bewaren voor mogelijk toekomstig gebruik"], a:1},
+          {q:"Welke situatie vraagt het meest om directe correctie?", o:["Een document dat veilig is opgeborgen", "Een agenda zonder persoonsgegevens", "Een scherm met leerlinginformatie dat zichtbaar openstaat in een lokaal", "Een afgesloten kast met dossiers"], a:2},
+          {q:"Wat is de beste reden om een collega op onveilig gedrag aan te spreken?", o:["Omdat veilig gedrag een gezamenlijke professionele norm is", "Omdat iedereen altijd gecorrigeerd moet worden", "Omdat privacy primair een kwestie van gezag is", "Omdat de collega anders automatisch in overtreding is"], a:0},
+          {q:"Welke keuze past het minst bij een volwassen awareness-cultuur?", o:["Incidenten bespreekbaar maken", "Twijfel tijdig delen", "Onveilig gedrag wegwuiven omdat het meestal goed gaat", "Gegevensstromen kritisch bekijken"], a:2},
+          {q:"Wat vraagt bewust handelen vooral van medewerkers?", o:["Alle wetten uit het hoofd kennen", "Steeds afwegen of informatiegebruik noodzakelijk, passend en veilig is", "Alleen technische kennis", "Volledige zelfstandige juridische beoordeling"], a:1},
+          {q:"Welke factor vergroot de kans op een incident het sterkst?", o:["Tijdsdruk gecombineerd met vanzelfsprekend gedrag", "Een opgeruimd bureau", "Heldere afspraken", "Tweede controle voor verzending"], a:0},
+          {q:"Wat laat de meest veilige houding zien?", o:["Ik deel eerst, dan zie ik later wel of het nodig was", "Ik bewaar alles zolang mogelijk voor de zekerheid", "Ik check eerst doel, ontvanger en risico", "Ik bespreek privacy alleen als iemand klaagt"], a:2},
+          {q:"Waarom hoort awareness niet alleen bij DPO of FG?", o:["Omdat dagelijks informatiegebruik bij alle medewerkers ligt", "Omdat privacy alleen in teamvergaderingen speelt", "Omdat medewerkers geen persoonsgegevens verwerken", "Omdat alleen leidinggevenden mogen handelen"], a:0}
+        ]
+      },
+      {
+        title: "Module 2 - Datalekken, schadebeperking en de 72-uurslijn",
+        intro: [
+          "Een datalek is breder dan een hack. Het gaat om verlies, ongeoorloofde verstrekking, ongeoorloofde toegang of aantasting van persoonsgegevens.",
+          "De eerste professionele reactie is niet discussiëren of bagatelliseren, maar risico beperken, feiten vastleggen en de juiste route volgen.",
+          "Als de interne route binnen Quadraam beschikbaar is, gebruik je die. Als die tijdelijk niet werkt, volg je de AP-lijn: intern melden, laten beoordelen en een meldplichtig lek zo snel mogelijk in behandeling nemen."
+        ],
+        visualBad: "Verkeerd geadresseerde e-mail verstuurd, maar niemand noteert wat er is gebeurd.",
+        visualGood: "Verzending direct onderzocht, gegevenscategorieën genoteerd, risico beperkt en melding intern uitgezet.",
+        questions: [
+          {q:"Welke omschrijving van een datalek is het meest volledig?", o:["Alleen verlies door hacking van buitenaf", "Elke inbreuk die leidt tot verlies, wijziging, ongeoorloofde verstrekking of ongeoorloofde toegang tot persoonsgegevens", "Alleen diefstal van een laptop", "Elke storing in een digitaal systeem"], a:1},
+          {q:"Waarom is de eerste fase na ontdekking van een mogelijk datalek zo belangrijk?", o:["Omdat juist dan schade vaak nog beperkt kan worden", "Omdat een lek dan automatisch verdwijnt", "Omdat er dan geen verslag meer nodig is", "Omdat alleen in het eerste uur juridisch iets telt"], a:0},
+          {q:"Welke actie past het best bij professioneel handelen?", o:["Eerst afwachten of iemand bezwaar maakt", "Eerst intern bespreken zonder vastlegging", "Direct feiten vastleggen en de route activeren", "Het incident mondeling houden om onrust te beperken"], a:2},
+          {q:"Wat moet in een eerste vastlegging in elk geval terugkomen?", o:["Wat gebeurde, welke gegevens mogelijk betrokken zijn en welke acties al zijn genomen", "Alleen wie de fout vermoedelijk heeft gemaakt", "Alleen de tijd van melding", "Vooral de persoonlijke context van de medewerker"], a:0},
+          {q:"Waarom is bagatelliseren riskant?", o:["Omdat onderschatting kan leiden tot te late of onvolledige opvolging", "Omdat elk incident automatisch meldplichtig is", "Omdat dan de AVG direct stopt te gelden", "Omdat kleine incidenten juridisch zwaarder zijn dan grote"], a:0},
+          {q:"Welke situatie kwalificeert het duidelijkst als mogelijk datalek?", o:["Een verkeerd verstuurde mail met leerlinginformatie aan een externe ontvanger", "Een lege mailbox", "Een geplande leswijziging", "Een afgesloten archiefkast"], a:0},
+          {q:"Wat is het meest professionele uitgangspunt bij twijfel?", o:["Niet melden zolang de impact niet 100% zeker is", "De situatie laten beoordelen via de interne route", "Wachten tot de leidinggevende het toevallig ziet", "Alleen de technische kant onderzoeken"], a:1},
+          {q:"Waarom speelt de 72-uurslijn een rol?", o:["Omdat een meldplichtig datalek na kennisname tijdig moet worden beoordeeld en zo nodig gemeld", "Omdat na 72 uur alle gegevens vervallen", "Omdat elk intern incident automatisch na 72 uur sluit", "Omdat alleen externe leveranciers die termijn hebben"], a:0},
+          {q:"Welke reactie past het minst bij goed incidentmanagement?", o:["Risico beperken", "Context en gegevenscategorie vastleggen", "Het incident beperken tot een informele chatgroep", "De juiste functionaris inschakelen"], a:2},
+          {q:"Wat maakt het verschil tussen gewone slordigheid en een privacy-incident?", o:["Of persoonsgegevens werkelijk risico hebben gelopen", "Of een collega zich schuldig voelt", "Of het in een digitale omgeving gebeurde", "Of het buiten lestijd plaatsvond"], a:0}
+        ]
+      },
+      {
+        title: "Module 3 - Dagelijkse zorgvuldigheid, context en dataminimalisatie",
+        intro: [
+          "Professioneel handelen met persoonsgegevens betekent dat je niet alleen naar de inhoud kijkt, maar ook naar context, ontvangers, locatie en kanaal.",
+          "Dataminimalisatie betekent dat je alleen die gegevens verwerkt of deelt die echt nodig zijn voor het doel.",
+          "De schoolpraktijk vraagt daarom om discipline in gesprekken, mail, apps, papieren en devices."
+        ],
+        visualBad: "Leerlinglijst op bureau, gevoelige bespreking in de gang en foto’s gedeeld via een privéapp.",
+        visualGood: "Doelgericht delen, veilige opslag en communicatie via passende kanalen.",
+        questions: [
+          {q:"Wat betekent dataminimalisatie het best?", o:["Zo veel mogelijk informatie verzamelen voor zekerheid", "Alleen die gegevens gebruiken die noodzakelijk zijn voor het doel", "Gegevens pas verwijderen na vijf jaar", "Alleen gegevens digitaal opslaan"], a:1},
+          {q:"Welke situatie laat het best zien dat context ertoe doet?", o:["Een leerlingnaam in een afgesloten dossier", "Een gesprek over ondersteuning van een leerling in een openbare gang", "Een leeg formulier in een kast", "Een rooster zonder persoonsgegevens"], a:1},
+          {q:"Waarom zijn privékanalen voor werkgerelateerde persoonsgegevens riskant?", o:["Omdat controle, logging en passende beveiliging vaak ontbreken", "Omdat medewerkers die kanalen niet kunnen openen", "Omdat het verboden is om privételefoons te gebruiken", "Omdat alleen bijlagen daar niet werken"], a:0},
+          {q:"Wat is de beste handelswijze bij het delen van leerlinginformatie?", o:["Delen met iedereen die betrokken kan raken", "Alleen delen met degene die het voor zijn taak nodig heeft", "Altijd delen via groepsapps", "Voor de zekerheid ook naar privé-adres sturen"], a:1},
+          {q:"Waarom is fysieke veiligheid nog steeds belangrijk?", o:["Omdat papieren, schermen en gesprekken net zo goed tot ongeoorloofde inzage kunnen leiden", "Omdat digitale risico’s bijna niet voorkomen", "Omdat alleen papieren gegevens onder de AVG vallen", "Omdat fysieke veiligheid vooral een facilitair thema is"], a:0},
+          {q:"Welke keuze is het meest zorgvuldig?", o:["Een lijst met persoonsgegevens op de printer laten liggen zolang het druk is", "Een document direct veilig meenemen of opbergen", "Een foto maken van het document voor later", "Een collega vragen het maar te regelen"], a:1},
+          {q:"Wat is het sterkste argument voor een tweede controle vóór verzending?", o:["Dat dit fouten in ontvanger, bijlage en inhoud tijdig kan voorkomen", "Dat dit vooral handig is voor archivering", "Dat een mail anders niet juridisch geldig is", "Dat dit alleen voor directie geldt"], a:0},
+          {q:"Wat laat de minst veilige werkhouding zien?", o:["Twijfel bespreken", "Alleen via passende kanalen delen", "Vertrouwen op geheugen in plaats van controle", "Papieren direct opruimen"], a:2},
+          {q:"Welke situatie is het meest problematisch?", o:["Een beveiligd systeem dat tijdig wordt uitgelogd", "Een openstaand leerlingdossier in een gedeelde ruimte", "Een leerlingnummer in een intern systeem", "Een gesloten kast met ordners"], a:1},
+          {q:"Wat is professioneel handelen bij twijfel over delen?", o:["Eerst doel, noodzaak en route verifiëren", "Uitgaan van goede bedoelingen en alvast sturen", "Breed delen en later beperken", "Alleen kijken of de ontvanger bekend is"], a:0}
+        ]
+      },
+      {
+        title: "Module 4 - Rolverdeling: medewerker, collega, DPO, FG en leiding",
+        intro: [
+          "Privacybewust werken lukt alleen als rolverwarring wordt voorkomen. Niet alles hoort bij dezelfde functionaris.",
+          "De medewerker moet zelf eerste stappen zetten, risico’s signaleren en collega’s professioneel aanspreken.",
+          "De DPO ondersteunt praktisch en wijst de route. De FG houdt onafhankelijker toezicht en adviseert over naleving."
+        ],
+        visualBad: "Iedereen wijst naar 'privacy' zonder zelf te handelen.",
+        visualGood: "Medewerker begrenst risico, collega wordt aangesproken en gespecialiseerde hulp wordt tijdig ingeschakeld.",
+        questions: [
+          {q:"Wat is de meest passende eerste verantwoordelijkheid van een medewerker bij een incident?", o:["Direct zelf juridisch bepalen of melding aan de AP nodig is", "Risico beperken, feitelijk signaleren en de juiste route volgen", "Afwachten op instructie van de FG", "Het incident uitsluitend bij ICT neerleggen"], a:1},
+          {q:"Waarom is elkaar aanspreken onderdeel van professioneel handelen?", o:["Omdat veilig gedrag een gezamenlijke norm is en niet alleen een individuele keuze", "Omdat collega’s anders automatisch sancties krijgen", "Omdat alleen leidinggevenden dat mogen doen", "Omdat privacy vooral een cultuurcontrole is"], a:0},
+          {q:"Welke omschrijving past het best bij de DPO-rol in de praktijk?", o:["Praktisch ondersteunen, signaleren en medewerkers helpen de juiste route te volgen", "Volledige formele toezichthouder op naleving", "Technisch systeembeheer uitvoeren", "Juridische sancties opleggen"], a:0},
+          {q:"Welke omschrijving past het best bij de FG-rol?", o:["Onafhankelijker toezicht houden en adviseren over naleving van privacyregels", "Dagelijks alle incidenten zelf oplossen", "Deelnemers inschrijven voor trainingen", "Systeemrechten van medewerkers beheren"], a:0},
+          {q:"Waarom is het onjuist om alles naar de DPO of FG door te schuiven?", o:["Omdat zorgvuldig handelen begint bij de medewerker zelf", "Omdat privacy dan automatisch minder belangrijk wordt", "Omdat alleen leidinggevenden gegevens mogen verwerken", "Omdat incidenten anders niet meer meetellen"], a:0},
+          {q:"Wanneer is inschakelen van leiding of gespecialiseerde hulp logisch?", o:["Wanneer risico, impact of onduidelijkheid daarom vraagt", "Alleen als het probleem extern is", "Alleen als iemand al heeft geklaagd", "Nooit, want privacy hoort in het team te blijven"], a:0},
+          {q:"Wat is het verschil tussen ondersteunen en toezien?", o:["Ondersteunen helpt de praktijk vooruit; toezien beoordeelt ook of naleving op orde is", "Er is geen verschil", "Toezien hoort alleen bij ICT", "Ondersteunen is juridisch zwaarder dan toezicht"], a:0},
+          {q:"Welke reactie past het minst bij goed rolbegrip?", o:["Zelf eerste stappen zetten", "Twijfel delen met de juiste functionaris", "Aannemen dat privacy altijd iemand anders zijn werk is", "Risico’s feitelijk beschrijven"], a:2},
+          {q:"Wat vraagt volwassen samenwerking rond privacy?", o:["Duidelijke rolafbakening en tijdige afstemming", "Zo min mogelijk vastlegging", "Geen aanspreekcultuur", "Altijd top-down beslissingen"], a:0},
+          {q:"Wat is het meest professionele uitgangspunt?", o:["Iedereen heeft een eigen taak én een gezamenlijke verantwoordelijkheid", "Alleen de FG is verantwoordelijk voor privacy", "Alleen de DPO mag risico’s herkennen", "Privacy is vooral een managementthema"], a:0}
+        ]
+      },
+      {
+        title: "Module 5 - De zes grondslagen en doelgebonden gebruik",
+        intro: [
+          "Persoonsgegevens mogen niet zomaar worden gebruikt. Daarvoor is een geldige grondslag nodig.",
+          "De zes grondslagen zijn: toestemming, overeenkomst, wettelijke verplichting, vitaal belang, publieke taak of algemeen belang, en gerechtvaardigd belang.",
+          "Je hoeft de grondslagen niet juridisch volledig te beheersen, maar je moet wel begrijpen dat doel, noodzaak en legitimatie altijd samenhangen."
+        ],
+        visualBad: "Gegevens gebruiken omdat het praktisch of snel is.",
+        visualGood: "Eerst bepalen voor welk doel gegevens nodig zijn en op basis van welke geldige grondslag.",
+        questions: [
+          {q:"Wat is in AVG-termen een grondslag?", o:["De geldige juridische basis voor het verwerken van persoonsgegevens", "De technische beveiliging van een systeem", "Een interne werkafspraak zonder juridische betekenis", "Een overzicht van bewaartermijnen"], a:0},
+          {q:"Waarom is kennis van grondslagen ook voor medewerkers relevant?", o:["Omdat gegevensgebruik niet vrijblijvend is en je moet herkennen wanneer iets niet vanzelfsprekend mag", "Omdat elke medewerker zelfstandig juridische besluiten neemt", "Omdat toestemming altijd verplicht is", "Omdat alleen bij externe partijen een grondslag nodig is"], a:0},
+          {q:"Welke grondslag past het meest bij een duidelijk herkenbare foto op een openbare schoolwebsite?", o:["Overeenkomst", "Toestemming", "Vitaal belang", "Beperking"], a:1},
+          {q:"Welke stelling is het meest juist?", o:["'Het is handig' kan een zelfstandige grondslag zijn", "Toestemming is altijd de veiligste grondslag", "Er moet altijd een geldige reden zijn die past bij het doel van de verwerking", "Grondslagen gelden alleen voor digitale systemen"], a:2},
+          {q:"Wat betekent vitaal belang als grondslag?", o:["Dat gegevens nodig zijn om iemands leven of gezondheid te beschermen", "Dat de school het belangrijk vindt", "Dat er veel gegevens beschikbaar zijn", "Dat de verwerking lang mag duren"], a:0},
+          {q:"Welke grondslag kan in onderwijscontext vaak samenhangen met verplichte administratieve verwerkingen?", o:["Wettelijke verplichting of publieke taak, afhankelijk van de context", "Alleen toestemming", "Alleen gerechtvaardigd belang", "Geen enkele"], a:0},
+          {q:"Waarom is doelbinding belangrijk naast de grondslag?", o:["Omdat gegevens alleen mogen worden gebruikt voor een passend en duidelijk doel", "Omdat doelbinding vooral voor contracten geldt", "Omdat doelbinding hetzelfde is als toestemming", "Omdat doelbinding pas speelt na een klacht"], a:0},
+          {q:"Welke reactie is het meest professioneel bij twijfel over de juiste grondslag?", o:["De gegevens alvast gebruiken en later navragen", "Navragen via de juiste route en niet zelf gokken", "Uitgaan van toestemming zonder dat die expliciet is", "De verwerking stilzwijgend doorzetten"], a:1},
+          {q:"Wat betekent overeenkomst als grondslag in hoofdlijn?", o:["Dat gegevens nodig zijn om een afspraak of dienst uit te voeren", "Dat een collega akkoord is", "Dat een leverancier gegevens mag houden", "Dat toestemming niet meer nodig is in alle gevallen"], a:0},
+          {q:"Welke uitspraak laat het beste begrip zien?", o:["Niet iedere verwerking vraagt toestemming, maar iedere verwerking vraagt wel een geldige grondslag", "Zonder toestemming mag niets ooit worden verwerkt", "Grondslagen zijn vooral iets voor juristen en niet voor de praktijk", "Een grondslag vervangt alle andere zorgvuldigheidseisen"], a:0}
+        ]
+      },
+      {
+        title: "Module 6 - Rechten van betrokkenen, inzage en zorgvuldig doorzetten",
+        intro: [
+          "Betrokkenen hebben privacyrechten, zoals recht op informatie, inzage, correctie, beperking, verwijdering en bezwaar.",
+          "Een medewerker hoeft zulke verzoeken niet zelfstandig juridisch af te handelen, maar moet ze wel herkennen en zorgvuldig doorzetten.",
+          "De kwaliteit van de eerste reactie is belangrijk: serieus nemen, vastleggen en via de juiste route uitzetten."
+        ],
+        visualBad: "Zelf dossierinformatie mailen zonder afstemming of logging.",
+        visualGood: "Verzoek herkennen, vastleggen en volgens de afgesproken route doorzetten.",
+        questions: [
+          {q:"Wat is in de praktijk een inzageverzoek?", o:["Een verzoek om te weten welke persoonsgegevens over iemand worden verwerkt", "Een verzoek om extra lesmateriaal", "Een klacht over een rooster", "Een verzoek om algemene beleidsinformatie"], a:0},
+          {q:"Waarom moet een medewerker zo’n verzoek serieus nemen?", o:["Omdat het kan gaan om een formeel privacyrecht", "Omdat elk verzoek automatisch juridisch bindend is voor de medewerker persoonlijk", "Omdat ouders altijd direct alle dossiers mogen ontvangen", "Omdat verzoeken anders ongeldig worden"], a:0},
+          {q:"Wat is de beste eerste stap als iemand om inzage vraagt?", o:["Zelf direct alle informatie mailen om vertraging te voorkomen", "Het verzoek herkennen, vastleggen en volgens de juiste route doorzetten", "Pas reageren als de vraag opnieuw wordt gesteld", "Alleen mondeling antwoorden zonder documentatie"], a:1},
+          {q:"Waarom is improviseren hier riskant?", o:["Omdat ongecontroleerde verstrekking tot onzorgvuldig delen van persoonsgegevens kan leiden", "Omdat privacyrechten alleen voor digitale gegevens gelden", "Omdat een verzoek dan automatisch vervalt", "Omdat inzageverzoeken uitsluitend bij directie mogen liggen"], a:0},
+          {q:"Welke omschrijving van correctie is het meest juist?", o:["Een verzoek om feitelijk onjuiste persoonsgegevens aan te passen", "Een verzoek om gegevens altijd te verwijderen", "Een verzoek om een gesprek opnieuw te voeren", "Een verzoek om alleen documenten te printen"], a:0},
+          {q:"Wat vraagt goede communicatie bij een privacyverzoek?", o:["Dat duidelijk is dat het verzoek serieus is genomen en de juiste route volgt", "Dat medewerkers zo min mogelijk zeggen", "Dat alleen juridische termen worden gebruikt", "Dat de betrokkene niets meer hoeft te horen"], a:0},
+          {q:"Welke situatie is het meest problematisch?", o:["Een verzoek noteren en doorzetten", "Zelf zonder verificatie dossierinformatie opsturen", "Intern navragen wie de juiste route beheert", "De betrokkene laten weten dat het verzoek is ontvangen"], a:1},
+          {q:"Kan een interne notitie of beoordeling ook een persoonsgegeven zijn?", o:["Ja, als die herleidbaar is tot een persoon", "Nee, alleen namen zijn persoonsgegevens", "Alleen als het document is ondertekend", "Nee, notities vallen nooit onder privacyregels"], a:0},
+          {q:"Waarom hoeft een docent of ondersteuner niet alles zelf af te handelen?", o:["Omdat zorgvuldige afhandeling vaak een formele route en afstemming vraagt", "Omdat privacyrechten niet in onderwijs gelden", "Omdat alleen ouders zulke rechten hebben", "Omdat verzoeken altijd informeel mogen blijven"], a:0},
+          {q:"Wat laat de beste professionele houding zien?", o:["Verzoeken herkennen, serieus nemen en zorgvuldig doorzetten", "Alleen reageren als het dringend klinkt", "Vertrouwen op geheugen in plaats van vastlegging", "Dossiers direct delen om problemen te voorkomen"], a:0}
+        ]
+      }
+    ];
+
+    function shuffleAnswers(question) {
+      const options = question.o.map((text, idx) => ({ text, originalIndex: idx }));
+      for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+      }
+      return options;
+    }
+
+    function saveParticipantDraft() {
+      const payload = getParticipantPayload();
+      localStorage.setItem('quadraam_awareness_participant_draft', JSON.stringify(payload));
+      alert('Gegevens opgeslagen in deze browser.');
+    }
+
+    function loadParticipantDraft() {
+      try {
+        const draft = JSON.parse(localStorage.getItem('quadraam_awareness_participant_draft') || '{}');
+        document.getElementById('fullName').value = draft.name || '';
+        document.getElementById('workEmail').value = draft.email || '';
+        document.getElementById('schoolName').value = draft.school || '';
+        document.getElementById('roleName').value = draft.role || '';
+      } catch(e) {
+        console.warn(e);
+      }
+    }
+
+    function getParticipantPayload() {
+      return {
+        id: (document.getElementById('workEmail').value.trim().toLowerCase() || 'unknown') + '__' + (document.getElementById('schoolName').value.trim().toLowerCase() || 'unknown'),
+        name: document.getElementById('fullName').value.trim(),
+        email: document.getElementById('workEmail').value.trim(),
+        school: document.getElementById('schoolName').value.trim(),
+        role: document.getElementById('roleName').value.trim()
+      };
+    }
+
+    function validateParticipant() {
+      const p = getParticipantPayload();
+      if (!p.name || !p.email || !p.school || !p.role) {
+        alert('Vul eerst naam, werk e-mailadres, school en functie in.');
+        return false;
+      }
+      return true;
+    }
+
+    function buildModuleNav() {
+      const nav = document.getElementById('moduleNav');
+      nav.innerHTML = modules.map((m, i) => `<button id="navBtn${i}" class="${i===0?'active':''}" onclick="showModule(${i})">Module ${i+1}</button>`).join('');
+    }
+
+    function renderIllustration(badText, goodText) {
+      const badSvg = `
+        <svg viewBox="0 0 260 130" role="img" aria-label="Niet goed voorbeeld">
+          <rect x="12" y="20" width="108" height="70" rx="10" fill="#fde8e8" stroke="#efb9b9"/>
+          <rect x="24" y="32" width="84" height="42" rx="6" fill="#fff" stroke="#d94d4d"/>
+          <rect x="148" y="20" width="92" height="58" rx="10" fill="#fff" stroke="#d4d7dd"/>
+          <rect x="158" y="30" width="50" height="8" rx="4" fill="#f58220"/>
+          <rect x="158" y="45" width="66" height="8" rx="4" fill="#ffccb0"/>
+          <circle cx="210" cy="96" r="18" fill="#fef0f0" stroke="#efb9b9"/>
+          <path d="M202 88 L218 104 M218 88 L202 104" stroke="#b42318" stroke-width="5" stroke-linecap="round"/>
+        </svg>`;
+      const goodSvg = `
+        <svg viewBox="0 0 260 130" role="img" aria-label="Wel goed voorbeeld">
+          <rect x="12" y="20" width="108" height="70" rx="10" fill="#e9f8ef" stroke="#b7e0c2"/>
+          <rect x="24" y="32" width="84" height="42" rx="6" fill="#fff" stroke="#49a569"/>
+          <path d="M84 50 l10 10 l20 -24" stroke="#166534" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="148" y="20" width="92" height="58" rx="10" fill="#fff" stroke="#d4d7dd"/>
+          <rect x="158" y="30" width="50" height="8" rx="4" fill="#f58220"/>
+          <rect x="158" y="45" width="66" height="8" rx="4" fill="#c8f0d4"/>
+          <circle cx="210" cy="96" r="18" fill="#eaf7ee" stroke="#b7e0c2"/>
+          <path d="M202 96 l6 6 l12 -16" stroke="#166534" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      return `
+        <div class="illustration-grid">
+          <div class="scene bad"><strong>Niet goed</strong>${badSvg}<div>${badText}</div></div>
+          <div class="scene good"><strong>Wel goed</strong>${goodSvg}<div>${goodText}</div></div>
+        </div>`;
+    }
+
+    function buildModules() {
+      const wrap = document.getElementById('moduleContainer');
+      wrap.innerHTML = modules.map((module, moduleIndex) => {
+        const questionHtml = module.questions.map((q, qIndex) => {
+          const options = shuffleAnswers(q);
+          return `
+            <div class="question-card">
+              <div class="q-head">
+                <strong>Vraag ${qIndex + 1}</strong>
+                
+              </div>
+              <p>${q.q}</p>
+              ${options.map(opt => `
+                <label class="option">
+                  <input type="radio" name="m${moduleIndex}q${qIndex}" value="${opt.originalIndex}">
+                  ${opt.text}
+                </label>
+              `).join('')}
+            </div>`;
+        }).join('');
+
+        return `
+          <div class="card module-card ${moduleIndex===0?'active':''}" id="module${moduleIndex}">
+            <div class="tag">${module.title}</div>
+            <div class="lesson-grid">
+              <div class="lesson-box">
+                <h3>Korte les</h3>
+                ${module.intro.map(p => `<p>${p}</p>`).join('')}
+              </div>
+              <div class="illustration-box">
+                <h3>Illustratie</h3>
+                ${renderIllustration(module.visualBad, module.visualGood)}
+              </div>
+            </div>
+            <div class="lesson-box">
+              <h3>Vragen</h3>
+              ${questionHtml}
+              <div class="button-row">
+                <button onclick="checkModule(${moduleIndex})">Controleer module ${moduleIndex+1}</button>
+                <button class="ghost" onclick="goToNextModule(${moduleIndex})">Volgende module</button>
+              </div>
+              <div id="moduleResult${moduleIndex}"></div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function showModule(index) {
+      document.querySelectorAll('.module-card').forEach((el, i) => el.classList.toggle('active', i === index));
+      document.querySelectorAll('.module-nav button').forEach((el, i) => el.classList.toggle('active', i === index));
+      document.getElementById('routeStatus').textContent = `Je werkt nu in module ${index + 1}`;
+      window.scrollTo({ top: 140, behavior: 'smooth' });
+    }
+
+    function goToNextModule(index) {
+      if (index < modules.length - 1) {
+        showModule(index + 1);
+      } else {
+        document.getElementById('finalCard').classList.remove('hidden');
+        document.getElementById('finalCard').scrollIntoView({behavior:'smooth'});
+      }
+    }
+
+    function checkModule(moduleIndex) {
+      if (!validateParticipant()) return;
+      const module = modules[moduleIndex];
+      let score = 0;
+      let unanswered = 0;
+
+      module.questions.forEach((q, qIndex) => {
+        const checked = document.querySelector(`input[name="m${moduleIndex}q${qIndex}"]:checked`);
+        if (!checked) {
+          unanswered++;
+          return;
+        }
+        if (Number(checked.value) === q.a) score++;
+      });
+
+      const resultEl = document.getElementById(`moduleResult${moduleIndex}`);
+      if (unanswered > 0) {
+        resultEl.innerHTML = `<div class="result warn">Je hebt nog ${unanswered} vraag of vragen niet ingevuld.</div>`;
+        return;
+      }
+
+      const percent = Math.round((score / module.questions.length) * 100);
+      moduleScores[moduleIndex] = percent;
+      document.getElementById(`score${moduleIndex+1}`).textContent = `${percent}%`;
+
+      resultEl.innerHTML = percent >= PASS_THRESHOLD
+        ? `<div class="result ok">Module afgerond: ${score} van ${module.questions.length} goed (${percent}%).</div>`
+        : `<div class="result warn">Module afgerond: ${score} van ${module.questions.length} goed (${percent}%). Lees de les nog eens en maak later een sterkere tweede poging.</div>`;
+
+      saveProgress('Bezig');
+      if (moduleScores.every(v => v !== null)) {
+        document.getElementById('finalCard').classList.remove('hidden');
+        document.getElementById('routeStatus').textContent = 'Alle modules afgerond. Bereken nu de einduitslag.';
+      }
+    }
+
+    function averageScore() {
+      const done = moduleScores.filter(v => v !== null);
+      return done.length ? Math.round(done.reduce((a,b) => a + b, 0) / done.length) : 0;
+    }
+
+    function calculateFinalResult() {
+      if (!validateParticipant()) return;
+      if (moduleScores.some(v => v === null)) {
+        document.getElementById('finalResult').innerHTML = `<div class="result warn">Rond eerst alle modules af.</div>`;
+        return;
+      }
+      const total = averageScore();
+      document.getElementById('totalScoreBox').textContent = `${total}%`;
+      if (total >= PASS_THRESHOLD) {
+        document.getElementById('statusBox').textContent = 'Geslaagd';
+        document.getElementById('finalResult').innerHTML = `<div class="result ok">Je bent geslaagd met een totaalscore van ${total}%.</div>`;
+        document.getElementById('retryBlock').classList.add('hidden');
+        showCertificate(total);
+        saveProgress('Geslaagd');
+      } else {
+        document.getElementById('statusBox').textContent = 'Gezakt';
+        document.getElementById('finalResult').innerHTML = `<div class="result bad">Je bent nog niet geslaagd. Je totaalscore is ${total}%.</div>`;
+        document.getElementById('certificateBlock').classList.add('hidden');
+        document.getElementById('retryBlock').classList.remove('hidden');
+        saveProgress('Gezakt');
+      }
+    }
+
+    function startRetry() {
+      retryCounter++;
+      document.getElementById('retryCountBox').textContent = String(retryCounter);
+      document.getElementById('retryBlock').classList.add('hidden');
+      document.getElementById('certificateBlock').classList.add('hidden');
+      document.getElementById('finalResult').innerHTML = `<div class="result warn">Herkansing gestart. Doorloop de modules opnieuw.</div>`;
+      moduleScores = Array(6).fill(null);
+      for (let m = 0; m < modules.length; m++) {
+        document.getElementById(`score${m+1}`).textContent = '-';
+        const resultBox = document.getElementById(`moduleResult${m}`);
+        if (resultBox) resultBox.innerHTML = '';
+        for (let q = 0; q < modules[m].questions.length; q++) {
+          document.querySelectorAll(`input[name="m${m}q${q}"]`).forEach(el => el.checked = false);
+        }
+      }
+      document.getElementById('statusBox').textContent = 'Bezig';
+      document.getElementById('totalScoreBox').textContent = '-';
+      saveProgress('Bezig');
+      showModule(0);
+    }
+
+    function stopParticipation() {
+      document.getElementById('stopResult').innerHTML = `<div class="result bad">Je keuze is vastgelegd: ik doe niet meer mee.</div>`;
+      document.getElementById('statusBox').textContent = 'Niet meer mee';
+      saveProgress('Niet meer mee');
+    }
+
+    function showCertificate(total) {
+      const p = getParticipantPayload();
+      document.getElementById('certName').textContent = p.name || 'Naam deelnemer';
+      document.getElementById('certSchool').textContent = p.school || 'School';
+      document.getElementById('certRole').textContent = p.role || 'Functie';
+      document.getElementById('certTotalScore').textContent = `${total}%`;
+      document.getElementById('certDate').textContent = new Date().toLocaleDateString('nl-NL');
+      document.getElementById('certificateBlock').classList.remove('hidden');
+      document.getElementById('routeStatus').textContent = 'Afgerond: certificaat beschikbaar';
+    }
+
+    function downloadCertificatePdf() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('landscape');
+      const p = getParticipantPayload();
+      const total = averageScore();
+      const datum = new Date().toLocaleDateString('nl-NL');
+      const logo = new Image();
+      logo.src = "data:image/png;base64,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";
+
+      doc.setDrawColor(245,130,32);
+      doc.setLineWidth(2);
+      doc.roundedRect(12,12,273,186,6,6);
+      doc.setFillColor(255,248,241);
+      doc.roundedRect(18,18,261,174,6,6,'F');
+      doc.addImage(logo, 'PNG', 96, 18, 106, 28);
+      doc.setTextColor(207,106,16);
+      doc.setFont('helvetica','bold');
+      doc.setFontSize(28);
+      doc.text('Certificaat Awareness', 148.5, 62, {align:'center'});
+      doc.setFont('helvetica','normal');
+      doc.setTextColor(60,60,60);
+      doc.setFontSize(16);
+      doc.text('Dit certificaat is toegekend aan', 148.5, 82, {align:'center'});
+      doc.setFont('helvetica','bold');
+      doc.setTextColor(30,30,30);
+      doc.setFontSize(24);
+      doc.text(p.name || 'Naam deelnemer', 148.5, 100, {align:'center'});
+      doc.setFont('helvetica','normal');
+      doc.setFontSize(16);
+      doc.text(`van ${p.school || 'School'}`, 148.5, 114, {align:'center'});
+      doc.text(`functie: ${p.role || 'Functie'}`, 148.5, 126, {align:'center'});
+      doc.text('voor het succesvol afronden van de Quadraam Awareness app.', 148.5, 140, {align:'center'});
+      doc.text(`Totaalscore: ${total}%`, 148.5, 154, {align:'center'});
+      doc.text(`Datum: ${datum}`, 148.5, 166, {align:'center'});
+      doc.save(`certificaat_quadraam_awareness_${(p.name || 'deelnemer').replace(/\s+/g,'_')}.pdf`);
+    }
+
+    function downloadOwnJson() {
+      const p = getParticipantPayload();
+      const data = {
+        participant: p,
+        moduleScores,
+        total: averageScore(),
+        status: document.getElementById('statusBox').textContent,
+        retries: retryCounter,
+        exportedAt: new Date().toLocaleString('nl-NL')
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'quadraam_awareness_eigen_resultaat.json';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    function backendAvailable() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function setBackendState(text) {
+      document.getElementById('backendState').textContent = text;
+    }
+
+    function setAdminState(text) {
+      document.getElementById('adminState').textContent = text;
+    }
+
+    function saveProgress(status) {
+      if (!backendAvailable()) return;
+      const payload = {
+        participant: getParticipantPayload(),
+        moduleScores: moduleScores,
+        total: averageScore(),
+        status: status,
+        retries: retryCounter,
+        updatedAt: new Date().toISOString()
+      };
+      google.script.run
+        .withSuccessHandler(() => setBackendState('Verbonden'))
+        .withFailureHandler(err => {
+          console.error(err);
+          setBackendState('Fout');
+        })
+        .saveParticipantProgress(payload);
+    }
+
+    function adminLogin() {
+      const password = document.getElementById('adminPassword').value;
+      if (!password) {
+        document.getElementById('adminLoginResult').innerHTML = '<div class="result warn">Vul eerst het beheerderswachtwoord in.</div>';
+        return;
+      }
+      if (!backendAvailable()) {
+        document.getElementById('adminLoginResult').innerHTML = '<div class="result bad">De backend is alleen beschikbaar wanneer je deze app via Google Apps Script als webapp publiceert.</div>';
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(data => {
+          adminPasswordCache = password;
+          adminRecords = data.records || [];
+          setAdminState('Ingelogd');
+          document.getElementById('adminLoginView').classList.add('hidden');
+          document.getElementById('adminPanel').classList.remove('hidden');
+          document.getElementById('adminLoginResult').innerHTML = '';
+          renderAdminStats(data.stats || {});
+          renderAdminTable();
+        })
+        .withFailureHandler(err => {
+          document.getElementById('adminLoginResult').innerHTML = `<div class="result bad">${err.message || 'Inloggen mislukt.'}</div>`;
+        })
+        .getAdminData(password);
+    }
+
+    function adminLogout() {
+      adminPasswordCache = '';
+      adminRecords = [];
+      document.getElementById('adminLoginView').classList.remove('hidden');
+      document.getElementById('adminPanel').classList.add('hidden');
+      document.getElementById('adminPassword').value = '';
+      setAdminState('Uitgelogd');
+    }
+
+    function showAdminTab(tabId) {
+      ['adminOverviewTab','adminRecordsTab','adminPasswordTab'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(tabId).classList.remove('hidden');
+    }
+
+    function renderAdminStats(stats) {
+      document.getElementById('adminStats').innerHTML = `
+        <div class="score-grid">
+          <div class="score"><strong>Totaal</strong><div class="score-value">${stats.total || 0}</div></div>
+          <div class="score"><strong>Geslaagd</strong><div class="score-value">${stats.passed || 0}</div></div>
+          <div class="score"><strong>Gezakt</strong><div class="score-value">${stats.failed || 0}</div></div>
+          <div class="score"><strong>Bezig</strong><div class="score-value">${stats.inProgress || 0}</div></div>
+          <div class="score"><strong>Gestopt</strong><div class="score-value">${stats.stopped || 0}</div></div>
+          <div class="score"><strong>Vrijgesteld</strong><div class="score-value">${stats.exempt || 0}</div></div>
+        </div>`;
+    }
+
+    function renderAdminTable() {
+      const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const statusFilter = document.getElementById('filterStatus')?.value || '';
+      const roleFilter = document.getElementById('filterRole')?.value || '';
+
+      let rows = [...adminRecords];
+      rows = rows.filter(r => {
+        const hay = `${r.name} ${r.email} ${r.school} ${r.role}`.toLowerCase();
+        const matchesSearch = !search || hay.includes(search);
+        const matchesStatus = !statusFilter || r.status === statusFilter;
+        const matchesRole = !roleFilter || r.role === roleFilter;
+        return matchesSearch && matchesStatus && matchesRole;
+      });
+
+      const badgeClass = status => status === 'Geslaagd' ? 'pass' : (status === 'Gezakt' ? 'fail' : 'progress');
+
+      document.getElementById('adminRecordsWrap').innerHTML = rows.length ? `
+        <table>
+          <thead>
+            <tr>
+              <th>Naam</th>
+              <th>E-mail</th>
+              <th>School</th>
+              <th>Functie</th>
+              <th>Totaal</th>
+              <th>Status</th>
+              <th>Herk.</th>
+              <th>Bijgewerkt</th>
+              <th>Acties</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td>${escapeHtml(r.name || '')}</td>
+                <td>${escapeHtml(r.email || '')}</td>
+                <td>${escapeHtml(r.school || '')}</td>
+                <td>${escapeHtml(r.role || '')}</td>
+                <td>${r.total ?? '-'}</td>
+                <td><span class="badge ${badgeClass(r.status)}">${escapeHtml(r.status || '')}</span></td>
+                <td>${r.retries ?? 0}</td>
+                <td>${escapeHtml(r.updatedAtLocal || '')}</td>
+                <td>
+                  <div class="button-row">
+                    <button class="ghost" onclick="resetParticipant('${encodeURIComponent(r.id)}')">Reset</button>
+                    <button class="ghost" onclick="markExempt('${encodeURIComponent(r.id)}')">Vrijstellen</button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>` : '<p class="small">Geen resultaten gevonden.</p>';
+    }
+
+    function refreshAdminData() {
+      if (!adminPasswordCache) return;
+      google.script.run
+        .withSuccessHandler(data => {
+          adminRecords = data.records || [];
+          renderAdminStats(data.stats || {});
+          renderAdminTable();
+        })
+        .withFailureHandler(err => alert(err.message || 'Verversen mislukt.'))
+        .getAdminData(adminPasswordCache);
+    }
+
+    function resetParticipant(encodedId) {
+      const id = decodeURIComponent(encodedId);
+      google.script.run
+        .withSuccessHandler(() => refreshAdminData())
+        .withFailureHandler(err => alert(err.message || 'Reset mislukt.'))
+        .resetParticipant(adminPasswordCache, id);
+    }
+
+    function markExempt(encodedId) {
+      const id = decodeURIComponent(encodedId);
+      google.script.run
+        .withSuccessHandler(() => refreshAdminData())
+        .withFailureHandler(err => alert(err.message || 'Vrijstellen mislukt.'))
+        .markParticipantExempt(adminPasswordCache, id);
+    }
+
+    function downloadCsv() {
+      google.script.run
+        .withSuccessHandler(csv => {
+          const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'quadraam_awareness_resultaten.csv';
+          link.click();
+          URL.revokeObjectURL(link.href);
+        })
+        .withFailureHandler(err => alert(err.message || 'CSV export mislukt.'))
+        .exportRecordsCsv(adminPasswordCache);
+    }
+
+    function changeAdminPassword() {
+      const oldPassword = document.getElementById('oldAdminPass').value;
+      const newPassword = document.getElementById('newAdminPass').value;
+      const newPassword2 = document.getElementById('newAdminPass2').value;
+      const changedBy = getParticipantPayload().email || 'onbekend';
+      if (!oldPassword || !newPassword || !newPassword2) {
+        document.getElementById('adminPasswordResult').innerHTML = '<div class="result warn">Vul alle velden in.</div>';
+        return;
+      }
+      if (newPassword !== newPassword2) {
+        document.getElementById('adminPasswordResult').innerHTML = '<div class="result bad">De nieuwe wachtwoorden zijn niet gelijk.</div>';
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(msg => {
+          adminPasswordCache = newPassword;
+          document.getElementById('oldAdminPass').value = '';
+          document.getElementById('newAdminPass').value = '';
+          document.getElementById('newAdminPass2').value = '';
+          document.getElementById('adminPasswordResult').innerHTML = `<div class="result ok">${msg}</div>`;
+        })
+        .withFailureHandler(err => {
+          document.getElementById('adminPasswordResult').innerHTML = `<div class="result bad">${err.message || 'Wachtwoord wijzigen mislukt.'}</div>`;
+        })
+        .changeAdminPassword(oldPassword, newPassword, changedBy);
+    }
+
+    function escapeHtml(text) {
+      return String(text ?? '')
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#039;');
+    }
+
+    function scrollTopApp() {
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function initBackendPing() {
+      if (!backendAvailable()) {
+        setBackendState('Niet actief');
+        return;
+      }
+      google.script.run
+        .withSuccessHandler(data => {
+          backendReady = true;
+          setBackendState(data.appTitle || 'Verbonden');
+        })
+        .withFailureHandler(() => setBackendState('Fout'))
+        .getBootstrapData();
+    }
+
+    function init() {
+      loadParticipantDraft();
+      buildModuleNav();
+      buildModules();
+      showModule(0);
+      initBackendPing();
+    }
+
+    init();
+  </script>
+</body>
+</html>
